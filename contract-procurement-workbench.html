@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>筑采工作台 · 合同岗</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b2430;
+      --muted: #6b7788;
+      --line: #e6e9ee;
+      --surface: #ffffff;
+      --surface-alt: #f5f7fa;
+      --brand: #155eef;
+      --brand-strong: #1049bd;
+      --brand-soft: #eaf1ff;
+      --teal: #0e9384;
+      --teal-soft: #e8f7f3;
+      --amber: #b25e09;
+      --amber-soft: #fff3df;
+      --red: #c43d4b;
+      --red-soft: #fff0f1;
+      --navy: #14233b;
+      --navy-2: #1b2f4d;
+      --focus: 0 0 0 3px rgba(21,94,239,.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--surface-alt); }
+    body { color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: none; box-shadow: var(--focus); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .app-shell { min-height: 100vh; display: flex; }
+    .sidebar { width: 220px; flex: 0 0 220px; background: var(--navy); color: #dbe6f5; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 23px 20px 20px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .brand-mark { width: 31px; height: 31px; border-radius: 9px; background: #2b70f5; color: #fff; display: grid; place-items: center; font-weight: 700; box-shadow: 0 0 0 4px rgba(43,112,245,.15); }
+    .brand-name { color: #fff; font-size: 15px; font-weight: 650; letter-spacing: .2px; }
+    .brand-sub { color: #8ea2bd; font-size: 11px; margin-top: 2px; }
+    .side-label { color: #7388a4; font-size: 11px; letter-spacing: .08em; padding: 23px 20px 9px; }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; padding: 0 10px; }
+    .nav-item { border: 0; border-radius: 8px; background: transparent; color: #bdcbe0; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; text-align: left; }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item.active { background: #2a5aa2; color: #fff; }
+    .nav-icon { width: 18px; text-align: center; color: #9eb5d5; font-size: 15px; }
+    .nav-item.active .nav-icon { color: #fff; }
+    .side-bottom { margin-top: auto; padding: 18px 17px 20px; }
+    .side-tip { border-top: 1px solid rgba(255,255,255,.1); padding-top: 16px; }
+    .tip-title { color: #fff; font-size: 12px; margin-bottom: 5px; }
+    .tip-copy { color: #8ea2bd; font-size: 11px; line-height: 1.6; }
+    .main { min-width: 0; flex: 1; background: var(--surface-alt); }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .crumbs { color: var(--muted); font-size: 12px; }
+    .crumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 16px; }
+    .date-text { color: var(--muted); font-size: 12px; }
+    .notification { border: 0; background: transparent; color: #536173; font-size: 18px; position: relative; padding: 5px; }
+    .notification::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #e34b5b; position: absolute; right: 3px; top: 3px; border: 1px solid #fff; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #d7e5ff; color: #2456a8; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+    .content { padding: 27px 30px 36px; max-width: 1560px; margin: 0 auto; }
+    .page-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
+    .lead { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .head-actions, .button-row { display: flex; gap: 9px; align-items: center; }
+    .btn { border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: #425063; padding: 9px 14px; min-height: 36px; font-size: 12px; font-weight: 600; }
+    .btn:hover { border-color: #b8c3d4; }
+    .btn.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+    .btn.primary:hover { background: var(--brand-strong); border-color: var(--brand-strong); }
+    .btn.ghost { background: transparent; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 21px; }
+    .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 17px; min-height: 105px; }
+    .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-icon { width: 25px; height: 25px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+    .metric-icon.blue { background: var(--brand-soft); color: var(--brand); }
+    .metric-icon.teal { background: var(--teal-soft); color: var(--teal); }
+    .metric-icon.amber { background: var(--amber-soft); color: var(--amber); }
+    .metric-icon.red { background: var(--red-soft); color: var(--red); }
+    .metric-value { font-size: 25px; font-weight: 700; letter-spacing: -.03em; margin-top: 9px; line-height: 1; }
+    .metric-foot { color: var(--muted); font-size: 11px; margin-top: 8px; }
+    .metric-foot .up { color: var(--teal); font-weight: 600; }
+    .work-grid, .lower-grid { display: grid; grid-template-columns: minmax(0, 1.23fr) minmax(330px, .77fr); gap: 16px; align-items: start; }
+    .lower-grid { margin-top: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px 13px; border-bottom: 1px solid var(--line); }
+    .panel-title { font-weight: 650; font-size: 14px; }
+    .panel-meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .text-btn { border: 0; background: transparent; color: var(--brand); font-size: 12px; padding: 4px 0; }
+    .text-btn:hover { color: var(--brand-strong); text-decoration: underline; }
+    .tabs { display: flex; gap: 19px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+    .tab { border: 0; background: transparent; color: var(--muted); padding: 12px 0 10px; font-size: 12px; position: relative; }
+    .tab.active { color: var(--brand); font-weight: 650; }
+    .tab.active::after { content: ''; height: 2px; background: var(--brand); position: absolute; left: 0; right: 0; bottom: -1px; border-radius: 3px 3px 0 0; }
+    .queue-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #eef0f3; }
+    .search { width: 230px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink); font-size: 12px; background: #fff; }
+    .queue-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .task-list { display: flex; flex-direction: column; }
+    .task-row { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) 104px 82px; gap: 11px; align-items: center; padding: 14px 18px; border: 0; border-bottom: 1px solid #eef0f3; background: #fff; text-align: left; transition: background .15s ease; }
+    .task-row:last-child { border-bottom: 0; }
+    .task-row:hover { background: #f7faff; }
+    .task-row.selected { background: #f3f7ff; box-shadow: inset 3px 0 0 var(--brand); }
+    .task-main { min-width: 0; }
+    .task-title { display: block; font-size: 12px; font-weight: 600; color: #243143; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-sub { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-date { color: #5d6878; font-size: 11px; line-height: 1.4; }
+    .task-date strong { display: block; color: #273447; font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; white-space: nowrap; }
+    .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status.red { color: var(--red); }
+    .status.amber { color: var(--amber); }
+    .status.blue { color: var(--brand); }
+    .status.teal { color: var(--teal); }
+    .empty-state { padding: 30px 18px; text-align: center; color: var(--muted); font-size: 12px; }
+    .detail { padding: 18px; }
+    .detail-kicker { color: var(--brand); font-size: 11px; font-weight: 650; letter-spacing: .05em; }
+    .detail-title { font-size: 16px; font-weight: 700; line-height: 1.45; margin: 6px 0 4px; }
+    .detail-code { color: var(--muted); font-size: 11px; }
+    .detail-actions { display: flex; gap: 8px; margin-top: 15px; }
+    .detail-actions .btn { padding: 8px 12px; min-height: 32px; }
+    .detail-section { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 15px; }
+    .detail-section-title { font-size: 12px; font-weight: 650; margin-bottom: 12px; }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px 16px; }
+    .fact-label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .fact-value { color: #263548; font-size: 12px; font-weight: 600; }
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-item { position: relative; padding: 0 0 14px 20px; font-size: 11px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before { content: ''; width: 8px; height: 8px; border: 2px solid #aeb9c8; border-radius: 50%; background: #fff; position: absolute; left: 0; top: 2px; z-index: 2; }
+    .timeline-item::after { content: ''; position: absolute; left: 4px; width: 1px; background: #d8dee8; top: 10px; bottom: -2px; }
+    .timeline-item:last-child::after { display: none; }
+    .timeline-item.done::before { border-color: var(--teal); background: var(--teal); }
+    .timeline-item.current::before { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px var(--brand-soft); }
+    .timeline-main { color: #324053; font-weight: 600; }
+    .timeline-time { color: var(--muted); margin-top: 3px; }
+    .progress-table { width: 100%; border-collapse: collapse; }
+    .progress-table th { color: var(--muted); font-size: 11px; font-weight: 500; text-align: left; background: #fbfcfd; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+    .progress-table td { padding: 12px 18px; border-bottom: 1px solid #eef0f3; font-size: 11px; vertical-align: middle; }
+    .progress-table tr:last-child td { border-bottom: 0; }
+    .project-name { font-weight: 600; color: #2b394a; }
+    .project-sub { display: block; color: var(--muted); margin-top: 4px; }
+    .progress-cell { min-width: 120px; }
+    .progress-line { display: flex; align-items: center; gap: 9px; }
+    .progress-track { height: 6px; background: #edf0f5; border-radius: 99px; flex: 1; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--brand); border-radius: 99px; }
+    .progress-number { color: var(--muted); min-width: 26px; text-align: right; }
+    .risk-list { padding: 3px 18px 7px; }
+    .risk-item { display: grid; grid-template-columns: 8px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid #eef0f3; }
+    .risk-item:last-child { border-bottom: 0; }
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; }
+    .risk-dot.red { background: var(--red); }
+    .risk-dot.amber { background: #e6a026; }
+    .risk-title { color: #344154; font-size: 12px; font-weight: 600; line-height: 1.4; }
+    .risk-copy { color: var(--muted); font-size: 11px; line-height: 1.45; margin-top: 4px; }
+    .risk-time { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .toast { position: fixed; right: 24px; bottom: 20px; z-index: 10; background: var(--navy); color: #fff; border-radius: 7px; font-size: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(20,35,59,.2); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    dialog { border: 0; border-radius: 12px; padding: 0; width: min(520px, calc(100vw - 32px)); box-shadow: 0 24px 70px rgba(20,35,59,.25); color: var(--ink); }
+    dialog::backdrop { background: rgba(20,35,59,.35); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 16px; border-bottom: 1px solid var(--line); }
+    .dialog-title { font-size: 16px; font-weight: 700; }
+    .dialog-subtitle { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .dialog-close { border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 4px; }
+    .dialog-body { padding: 18px 22px 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 12px; font-weight: 600; color: #354154; }
+    .form-control { width: 100%; border: 1px solid #d9dee7; border-radius: 6px; padding: 9px 10px; font-size: 12px; color: var(--ink); background: #fff; }
+    .form-error { display: none; color: var(--red); font-size: 11px; margin-top: 10px; }
+    .form-error.show { display: block; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .contract-summary { padding: 19px 22px 22px; }
+    .summary-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+    .summary-code { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .summary-box { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin: 18px 0; padding: 14px; background: var(--surface-alt); border-radius: 8px; }
+    .summary-label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .summary-value { font-size: 12px; font-weight: 600; }
+
+    .ai-dialog { width: min(980px, calc(100vw - 32px)); }
+    .ai-shell { display: grid; grid-template-columns: 320px minmax(0,1fr); min-height: 520px; }
+    .ai-config { padding: 20px 22px; border-right: 1px solid var(--line); background: #fbfcfd; }
+    .ai-config-title { font-size: 13px; font-weight: 700; }
+    .ai-config-copy { color: var(--muted); font-size: 11px; line-height: 1.55; margin: 6px 0 18px; }
+    .ai-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .ai-label { color: #354154; font-size: 11px; font-weight: 650; }
+    .ai-field .form-control { background: #fff; }
+    .ai-help { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .ai-prompt { min-height: 116px; resize: vertical; line-height: 1.5; }
+    .ai-provider-state { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--teal-soft); color: #08766b; border-radius: 6px; font-size: 11px; margin-bottom: 16px; }
+    .ai-provider-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+    .ai-preview { padding: 20px 22px; min-width: 0; }
+    .ai-preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .ai-preview-title { font-size: 13px; font-weight: 700; }
+    .ai-preview-subtitle { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .ai-badge { display: inline-flex; align-items: center; border-radius: 99px; padding: 4px 8px; background: var(--amber-soft); color: var(--amber); font-size: 10px; white-space: nowrap; }
+    .ai-badge.ready { background: var(--teal-soft); color: var(--teal); }
+    .ai-file-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 7px 7px 0 0; color: #3e4a5b; font-size: 11px; }
+    .ai-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ai-file-kind { color: var(--muted); white-space: nowrap; }
+    .ai-diff { min-height: 240px; max-height: 285px; overflow: auto; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 7px 7px; background: #0f1726; color: #dbe6f5; padding: 14px 0; font: 11px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ai-diff-line { display: block; padding: 0 14px; white-space: pre-wrap; word-break: break-word; }
+    .ai-diff-line.context { color: #a6b4c7; }
+    .ai-diff-line.add { background: rgba(14,147,132,.16); color: #8be2d2; }
+    .ai-diff-line.remove { background: rgba(196,61,75,.16); color: #ffb4bc; }
+    .ai-diff-empty { color: #9ba9bc; padding: 30px 16px; text-align: center; font-family: inherit; }
+    .ai-safety { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .ai-safety span { border: 1px solid var(--line); border-radius: 99px; color: var(--muted); padding: 4px 8px; font-size: 10px; background: #fff; }
+    .ai-preview-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
+    .ai-status { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .ai-status.warning { color: var(--amber); }
+    .ai-status.success { color: var(--teal); }
+    .ai-action-row { display: flex; gap: 8px; }
+    .btn:disabled { cursor: not-allowed; color: #9aa5b4; background: #f1f3f6; border-color: #e3e6eb; }
+    @media (max-width: 720px) { .ai-dialog { width: calc(100vw - 20px); } .ai-shell { grid-template-columns: 1fr; } .ai-config { border-right: 0; border-bottom: 1px solid var(--line); } .ai-diff { max-height: 220px; } .ai-preview-actions { align-items: flex-start; flex-direction: column; } }
+
+    @media (max-width: 1060px) { .sidebar { width: 188px; flex-basis: 188px; } .content { padding-left: 22px; padding-right: 22px; } .topbar { padding: 0 22px; } .work-grid, .lower-grid { grid-template-columns: minmax(0,1fr); } }
+    @media (max-width: 720px) {
+      .sidebar { width: 58px; flex-basis: 58px; }
+      .brand { justify-content: center; padding: 18px 0; }
+      .brand-copy, .side-label, .nav-text, .side-bottom { display: none; }
+      .nav-list { padding: 0 8px; }
+      .nav-item { justify-content: center; padding: 0; }
+      .nav-icon { width: auto; }
+      .topbar { padding: 0 14px; }
+      .date-text { display: none; }
+      .content { padding: 20px 14px 28px; }
+      .page-head { display: block; }
+      .head-actions { margin-top: 14px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+      .metric { min-height: 94px; padding: 13px; }
+      .metric-value { font-size: 21px; }
+      .queue-tools { align-items: stretch; flex-direction: column; gap: 8px; }
+      .search { width: 100%; }
+      .task-row { grid-template-columns: minmax(0,1fr) 72px; }
+      .task-row .status { display: none; }
+      .panel-head { padding-left: 14px; padding-right: 14px; }
+      .tabs { padding-left: 14px; padding-right: 14px; gap: 14px; overflow-x: auto; }
+      .task-row { padding-left: 14px; padding-right: 14px; }
+      .progress-table th, .progress-table td { padding-left: 12px; padding-right: 12px; }
+      .progress-table th:nth-child(3), .progress-table td:nth-child(3) { display: none; }
+      .head-actions .btn:first-child { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">筑</div><div class="brand-copy"><div class="brand-name">筑采工作台</div><div class="brand-sub">招标采购合同中心</div></div></div>
+      <div class="side-label">工作空间</div>
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-nav="工作台"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">工作台</span></button>
+        <button type="button" class="nav-item" data-nav="招标项目"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-text">招标项目</span></button>
+        <button type="button" class="nav-item" data-nav="合同管理"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">合同管理</span></button>
+        <button type="button" class="nav-item" data-nav="AI 助手" data-action="open-ai"><span class="nav-icon" aria-hidden="true">✦</span><span class="nav-text">AI 助手</span></button>
+        <button type="button" class="nav-item" data-nav="供应商库"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-text">供应商库</span></button>
+        <button type="button" class="nav-item" data-nav="台账与报表"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-text">台账与报表</span></button>
+        <button type="button" class="nav-item" data-nav="制度与模板"><span class="nav-icon" aria-hidden="true">▱</span><span class="nav-text">制度与模板</span></button>
+      </nav>
+      <div class="side-bottom"><div class="side-tip"><div class="tip-title">本周提醒</div><div class="tip-copy">3 份合同将在 48 小时内到期，优先处理红色事项。</div></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs">采购中心 <span aria-hidden="true">/</span> <strong>合同岗工作台</strong></div>
+        <div class="top-actions"><div class="date-text">2025 年 6 月 18 日 星期三</div><button type="button" class="notification" aria-label="查看通知">♢</button><div class="avatar" aria-label="当前用户 演示账号">演</div></div>
+      </header>
+
+      <div class="content">
+        <div class="page-head">
+          <div><h1>合同岗工作台</h1><div class="lead">把待签、待审、待归档事项集中到今天处理。</div></div>
+          <div class="head-actions"><button type="button" class="btn" data-action="open-ai">AI 修改文件</button><button type="button" class="btn" data-action="export">导出合同台账</button><button type="button" class="btn primary" data-action="new-contract">新建合同</button></div>
+        </div>
+
+        <section class="metric-grid" aria-label="关键指标">
+          <div class="metric"><div class="metric-top"><span class="metric-label">待我处理</span><span class="metric-icon blue" aria-hidden="true">◎</span></div><div class="metric-value" id="metric-pending">12</div><div class="metric-foot"><span class="up">4 项</span> 今日新增</div></div>
+          <div class="metric"><div class="metric-top"><span class="metric-label">本周签署</span><span class="metric-icon teal" aria-hidden="true">✓</span></div><div class="metric-value">8</div><div class="metric-foot"><span class="up">+14%</span> 较上周</div></div>
+          <div class="metric"><div class="metric-top"><span class="metric-label">临近到期</span><span class="metric-icon amber" aria-hidden="true">△</span></div><div class="metric-value" id="metric-soon">3</div><div class="metric-foot">48 小时内需关注</div></div>
+          <div class="metric"><div class="metric-top"><span class="metric-label">合同总额</span><span class="metric-icon red" aria-hidden="true">¥</span></div><div class="metric-value" id="metric-total">1.86 亿</div><div class="metric-foot">在执行合同 26 份</div></div>
+        </section>
+
+        <div class="work-grid">
+          <section class="panel" aria-label="合同待办队列">
+            <div class="panel-head"><div><div class="panel-title">合同待办</div><div class="panel-meta">按优先级和节点时间排序</div></div><button type="button" class="text-btn" data-action="show-all">查看全部</button></div>
+            <div class="tabs" role="tablist" aria-label="合同待办筛选"><button type="button" class="tab active" data-filter="all" role="tab" aria-selected="true">全部 <span data-tab-count="all">12</span></button><button type="button" class="tab" data-filter="mine" role="tab" aria-selected="false">待我处理 <span data-tab-count="mine">7</span></button><button type="button" class="tab" data-filter="soon" role="tab" aria-selected="false">即将到期 <span data-tab-count="soon">3</span></button></div>
+            <div class="queue-tools"><input id="task-search" class="search" type="search" placeholder="搜索合同名称或采购编号" aria-label="搜索合同名称或采购编号" /><span class="queue-count" id="queue-count">显示 5 条</span></div>
+            <div class="task-list" id="task-list"></div>
+          </section>
+
+          <section class="panel" aria-label="选中合同详情">
+            <div class="detail" id="detail-panel"></div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel" aria-label="项目采购进度">
+            <div class="panel-head"><div><div class="panel-title">项目采购进度</div><div class="panel-meta">合同节点完成度与当前阶段</div></div><button type="button" class="text-btn" data-action="show-projects">查看项目</button></div>
+            <div class="table-wrap"><table class="progress-table"><thead><tr><th>项目名称</th><th>当前阶段</th><th>合同数</th><th>完成度</th></tr></thead><tbody><tr><td><span class="project-name">滨江壹号</span><span class="project-sub">住宅 · 2 期</span></td><td>合同审批</td><td>18</td><td class="progress-cell"><div class="progress-line"><span class="progress-track"><span class="progress-fill" style="width:78%"></span></span><span class="progress-number">78%</span></div></td></tr><tr><td><span class="project-name">云栖府</span><span class="project-sub">住宅 · 一期</span></td><td>供应商定标</td><td>12</td><td class="progress-cell"><div class="progress-line"><span class="progress-track"><span class="progress-fill" style="width:62%"></span></span><span class="progress-number">62%</span></div></td></tr><tr><td><span class="project-name">天境中心</span><span class="project-sub">商业 · 综合体</span></td><td>履约跟踪</td><td>9</td><td class="progress-cell"><div class="progress-line"><span class="progress-track"><span class="progress-fill" style="width:45%"></span></span><span class="progress-number">45%</span></div></td></tr></tbody></table></div>
+          </section>
+          <section class="panel" aria-label="风险提醒">
+            <div class="panel-head"><div><div class="panel-title">风险提醒</div><div class="panel-meta">需要合同岗关注的异常</div></div><button type="button" class="text-btn" data-action="show-risks">查看全部</button></div>
+            <div class="risk-list"><div class="risk-item"><span class="risk-dot red" aria-hidden="true"></span><div><div class="risk-title">审批节点即将超时</div><div class="risk-copy">滨江壹号总包合同还有 6 小时到期</div></div><span class="risk-time">10:24</span></div><div class="risk-item"><span class="risk-dot amber" aria-hidden="true"></span><div><div class="risk-title">付款条件缺少附件</div><div class="risk-copy">悦澜湾精装材料合同需补充付款计划</div></div><span class="risk-time">昨天</span></div><div class="risk-item"><span class="risk-dot amber" aria-hidden="true"></span><div><div class="risk-title">履约保证金待核验</div><div class="risk-copy">天境中心电梯合同回款凭证未归档</div></div><span class="risk-time">06-16</span></div></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="ai-dialog" class="ai-dialog" aria-labelledby="ai-dialog-title">
+    <div class="dialog-head"><div><div class="dialog-title" id="ai-dialog-title">AI 文件助手</div><div class="dialog-subtitle">选择模型并提出修改要求，先预览差异，再决定是否写回文件</div></div><button type="button" class="dialog-close" data-close-dialog="ai-dialog" aria-label="关闭">×</button></div>
+    <div class="ai-shell">
+      <section class="ai-config" aria-label="模型和文件设置">
+        <div class="ai-config-title">模型设置</div>
+        <div class="ai-config-copy">页面只保存本次会话的选择，模型密钥和供应商凭据应由后端托管。</div>
+        <div class="ai-provider-state">连接状态由后端提供 · 示例环境</div>
+        <label class="ai-field"><span class="ai-label">模型供应商</span><select class="form-control" id="ai-provider"><option value="openai-compatible">OpenAI 兼容接口</option><option value="anthropic">Anthropic</option><option value="azure">Azure OpenAI</option><option value="local">本地模型</option></select></label>
+        <label class="ai-field"><span class="ai-label">模型</span><select class="form-control" id="ai-model"></select></label>
+        <label class="ai-field"><span class="ai-label">工作区文件</span><input class="form-control" id="ai-file" value="contracts/滨江壹号/施工总承包合同.md" placeholder="输入工作区内的文件路径" /></label>
+        <div class="ai-help">只允许工作区内的相对路径，二进制文件和工作区外路径由后端策略拦截。</div>
+        <label class="ai-field" style="margin-top:14px"><span class="ai-label">修改要求</span><textarea class="form-control ai-prompt" id="ai-prompt">把付款节点改为月度结算，并在合同条款后补充履约保证金说明。</textarea></label>
+        <button type="button" class="btn primary" id="ai-generate" style="width:100%">生成修改建议</button>
+      </section>
+      <section class="ai-preview" aria-label="文件修改预览">
+        <div class="ai-preview-head"><div><div class="ai-preview-title">修改预览</div><div class="ai-preview-subtitle">模型输出以补丁形式返回，不会直接覆盖原文件</div></div><span class="ai-badge" id="ai-badge">待生成</span></div>
+        <div class="ai-file-bar"><span class="ai-file-name" id="ai-preview-file">contracts/滨江壹号/施工总承包合同.md</span><span class="ai-file-kind">Markdown · UTF-8</span></div>
+        <div class="ai-diff" id="ai-diff"><div class="ai-diff-empty">填写修改要求后，差异内容会显示在这里。</div></div>
+        <div class="ai-safety" aria-label="安全边界"><span>仅限工作区路径</span><span>先预览后写入</span><span>保留版本记录</span><span>可撤销补丁</span></div>
+        <div class="ai-preview-actions"><div class="ai-status" id="ai-status">等待生成修改建议</div><div class="ai-action-row"><button type="button" class="btn" id="ai-download" disabled>导出补丁</button><button type="button" class="btn primary" id="ai-apply" disabled>应用到文件</button></div></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="new-contract-dialog" aria-labelledby="new-contract-title">
+    <div class="dialog-head"><div><div class="dialog-title" id="new-contract-title">新建合同</div><div class="dialog-subtitle">录入基础信息后加入合同待办</div></div><button type="button" class="dialog-close" data-close-dialog="new-contract-dialog" aria-label="关闭">×</button></div>
+    <form class="dialog-body" id="new-contract-form">
+      <div class="form-grid">
+        <label class="form-field full"><span class="form-label">合同名称</span><input class="form-control" name="title" required placeholder="输入项目和合同名称" /></label>
+        <label class="form-field"><span class="form-label">项目公司</span><input class="form-control" name="company" required placeholder="输入项目公司" /></label>
+        <label class="form-field"><span class="form-label">合同类型</span><select class="form-control" name="type"><option>施工总承包</option><option>材料采购</option><option>设备采购</option><option>园林景观</option><option>补充协议</option></select></label>
+        <label class="form-field"><span class="form-label">合同金额</span><input class="form-control" name="amount" required inputmode="numeric" placeholder="例如 8600000" /></label>
+        <label class="form-field"><span class="form-label">采购编号</span><input class="form-control" name="code" required placeholder="例如 ZC-2025-032" /></label>
+      </div>
+      <div class="form-error" id="form-error" role="alert"></div>
+      <div class="dialog-actions"><button type="button" class="btn" data-close-dialog="new-contract-dialog">取消</button><button type="submit" class="btn primary">保存合同</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="contract-dialog" aria-labelledby="contract-dialog-title"><div class="dialog-head"><div><div class="dialog-title" id="contract-dialog-title">合同摘要</div><div class="dialog-subtitle">当前合同的关键资料</div></div><button type="button" class="dialog-close" data-close-dialog="contract-dialog" aria-label="关闭">×</button></div><div class="contract-summary" id="contract-summary"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const state = { filter: 'all', selectedId: 'BJ-031', query: '' };
+      const contracts = [
+        { id: 'BJ-031', title: '滨江壹号项目总包施工合同', vendor: '供应商 A', code: 'ZC-2025-031', amount: 86420000, due: '今天 17:00', dueLabel: '审批截止', status: '待审批', tone: 'red', tags: ['mine', 'soon'], company: '项目公司 A', type: '施工总承包', node: '审批人确认', owner: '演示用户 · 合同岗', timeline: [['招标定标完成','06 月 12 日 10:24','done'],['合同文本起草','06 月 13 日 16:40','done'],['审批人确认','截止今天 17:00','current'],['双方盖章签署','待前置节点完成','']] },
+        { id: 'YX-028', title: '云栖府园林景观工程合同', vendor: '供应商 B', code: 'ZC-2025-028', amount: 12860000, due: '明天', dueLabel: '法务会签', status: '会签中', tone: 'blue', tags: ['mine'], company: '项目公司 B', type: '园林景观', node: '法务会签', owner: '演示用户 · 合同岗', timeline: [['供应商定标','06 月 11 日 14:32','done'],['合同文本起草','06 月 14 日 10:15','done'],['法务会签','截止明天','current'],['双方盖章签署','待前置节点完成','']] },
+        { id: 'YL-024', title: '悦澜湾精装材料采购合同', vendor: '供应商 C', code: 'ZC-2025-024', amount: 6480000, due: '06 月 20 日', dueLabel: '付款节点', status: '待补充', tone: 'amber', tags: ['mine', 'soon'], company: '项目公司 C', type: '材料采购', node: '付款条件补充', owner: '演示用户 · 合同岗', timeline: [['供应商定标','06 月 08 日 09:45','done'],['合同文本起草','06 月 10 日 18:20','done'],['付款条件补充','截止 06 月 20 日','current'],['合同审批','待前置节点完成','']] },
+        { id: 'TJ-019', title: '天境中心电梯设备采购合同', vendor: '供应商 D', code: 'ZC-2025-019', amount: 9720000, due: '06 月 21 日', dueLabel: '履约到期', status: '待跟进', tone: 'amber', tags: ['soon'], company: '项目公司 D', type: '设备采购', node: '履约到期跟进', owner: '演示同事 · 合同岗', timeline: [['供应商定标','05 月 18 日 11:22','done'],['合同签署','05 月 25 日 16:05','done'],['履约到期跟进','截止 06 月 21 日','current'],['归档材料核对','待前置节点完成','']] },
+        { id: 'BA-016', title: '北岸大区幕墙工程补充协议', vendor: '供应商 E', code: 'ZC-2025-016', amount: 3160000, due: '06 月 23 日', dueLabel: '归档节点', status: '待归档', tone: 'teal', tags: ['mine'], company: '项目公司 E', type: '补充协议', node: '归档材料核对', owner: '演示用户 · 合同岗', timeline: [['变更审批','06 月 06 日 15:05','done'],['补充协议签署','06 月 10 日 17:35','done'],['归档材料核对','截止 06 月 23 日','current'],['归档完成','待前置节点完成','']] }
+      ];
+      const taskList = document.querySelector('#task-list');
+      const detailPanel = document.querySelector('#detail-panel');
+      const search = document.querySelector('#task-search');
+      const queueCount = document.querySelector('#queue-count');
+      const toast = document.querySelector('#toast');
+      const newContractDialog = document.querySelector('#new-contract-dialog');
+      const contractDialog = document.querySelector('#contract-dialog');
+      const newContractForm = document.querySelector('#new-contract-form');
+      const formError = document.querySelector('#form-error');
+      const aiDialog = document.querySelector('#ai-dialog');
+      const aiProvider = document.querySelector('#ai-provider');
+      const aiModel = document.querySelector('#ai-model');
+      const aiFile = document.querySelector('#ai-file');
+      const aiPrompt = document.querySelector('#ai-prompt');
+      const aiGenerate = document.querySelector('#ai-generate');
+      const aiDiff = document.querySelector('#ai-diff');
+      const aiBadge = document.querySelector('#ai-badge');
+      const aiStatus = document.querySelector('#ai-status');
+      const aiPreviewFile = document.querySelector('#ai-preview-file');
+      const aiApply = document.querySelector('#ai-apply');
+      const aiDownload = document.querySelector('#ai-download');
+      const aiModels = {
+        'openai-compatible': ['gpt-4.1', 'gpt-4.1-mini'],
+        anthropic: ['claude-sonnet-4', 'claude-haiku-3.5'],
+        azure: ['企业 Azure 模型', 'Azure 轻量模型'],
+        local: ['qwen2.5-coder:32b', 'DeepSeek-Coder-V2']
+      };
+      let aiPatch = null;
+      const money = (value) => new Intl.NumberFormat('zh-CN').format(value);
+      const totalAmountText = (contracts.reduce((sum, item) => sum + item.amount, 0) / 100000000).toFixed(2) + ' 亿';
+      document.querySelector('#metric-total').textContent = totalAmountText;
+      const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+      const syncAiModels = () => {
+        const models = aiModels[aiProvider.value] || [];
+        aiModel.innerHTML = models.map((model) => `<option value="${escapeHtml(model)}">${escapeHtml(model)}</option>`).join('');
+      };
+      const resetAiPreview = () => {
+        aiPatch = null;
+        aiPreviewFile.textContent = aiFile.value.trim() || '未指定文件';
+        aiBadge.textContent = '待生成';
+        aiBadge.classList.remove('ready');
+        aiDiff.innerHTML = '<div class="ai-diff-empty">填写修改要求后，差异内容会显示在这里。</div>';
+        aiStatus.className = 'ai-status';
+        aiStatus.textContent = '等待生成修改建议';
+        aiApply.disabled = true;
+        aiDownload.disabled = true;
+      };
+      const openAiAssistant = () => { syncAiModels(); resetAiPreview(); aiDialog.showModal(); };
+      const createAiPatch = () => {
+        const file = aiFile.value.trim();
+        const prompt = aiPrompt.value.trim();
+        if (!file || !prompt) { aiStatus.className = 'ai-status warning'; aiStatus.textContent = '请填写工作区文件和修改要求。'; return; }
+        if (file.startsWith('/') || file.includes('..')) { aiStatus.className = 'ai-status warning'; aiStatus.textContent = '文件路径必须是工作区内的相对路径。'; return; }
+        aiGenerate.disabled = true;
+        aiGenerate.textContent = '生成中…';
+        aiStatus.className = 'ai-status';
+        aiStatus.textContent = `正在调用 ${aiProvider.options[aiProvider.selectedIndex].text} · ${aiModel.value}`;
+        window.setTimeout(() => {
+          aiPatch = { file, prompt, model: aiModel.value, patch: `--- a/${file}\n+++ b/${file}\n@@ 付款节点\n-付款节点：按季度结算，付款前提交阶段验收材料。\n+付款节点：按月结算，付款前提交当月完成量和阶段验收材料。\n@@ 履约保证金\n+履约保证金：合同签署后 10 个工作日内提交合同金额 5% 的履约保证金，项目竣工验收后按约退还。` };
+          aiPreviewFile.textContent = file;
+          aiDiff.innerHTML = aiPatch.patch.split('\n').map((line) => {
+            const tone = line.startsWith('+') && !line.startsWith('+++') ? 'add' : line.startsWith('-') && !line.startsWith('---') ? 'remove' : 'context';
+            return `<span class="ai-diff-line ${tone}">${escapeHtml(line)}</span>`;
+          }).join('');
+          aiBadge.textContent = '已生成差异';
+          aiBadge.classList.add('ready');
+          aiStatus.className = 'ai-status success';
+          aiStatus.textContent = '已生成 1 个文件的修改建议，请确认后再写入。';
+          aiApply.disabled = false;
+          aiDownload.disabled = false;
+          aiGenerate.disabled = false;
+          aiGenerate.textContent = '重新生成建议';
+        }, 520);
+      };
+      const downloadAiPatch = () => {
+        if (!aiPatch) return;
+        const blob = new Blob([aiPatch.patch], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${aiPatch.file.split('/').pop() || 'contract'}.patch`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 0);
+        aiStatus.className = 'ai-status success';
+        aiStatus.textContent = '补丁文件已导出，原文件未被修改。';
+        showToast('AI 修改补丁已导出');
+      };
+      const applyAiPatch = () => {
+        if (!aiPatch) return;
+        downloadAiPatch();
+        aiStatus.className = 'ai-status warning';
+        aiStatus.textContent = '当前为离线演示，已导出补丁。接入工作区服务后，这里将调用 apply_patch 接口写回文件。';
+        aiBadge.textContent = '待后端写回';
+        aiBadge.classList.remove('ready');
+      };
+      const showToast = (message) => {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+      };
+      const currentContracts = () => contracts.filter((item) => {
+        const inFilter = state.filter === 'all' || item.tags.includes(state.filter);
+        const query = state.query.trim().toLowerCase();
+        const inSearch = !query || `${item.title} ${item.code} ${item.vendor}`.toLowerCase().includes(query);
+        return inFilter && inSearch;
+      });
+      const updateCounts = () => {
+        const counts = { all: contracts.length, mine: contracts.filter((item) => item.tags.includes('mine')).length, soon: contracts.filter((item) => item.tags.includes('soon')).length };
+        Object.entries(counts).forEach(([key, count]) => { const element = document.querySelector(`[data-tab-count="${key}"]`); if (element) element.textContent = count; });
+        document.querySelector('#metric-pending').textContent = counts.mine + 5;
+        document.querySelector('#metric-soon').textContent = counts.soon;
+      };
+      const renderList = () => {
+        const visible = currentContracts();
+        queueCount.textContent = `显示 ${visible.length} 条`;
+        taskList.innerHTML = '';
+        if (!visible.length) { taskList.innerHTML = '<div class="empty-state">没有匹配的合同，请更换筛选条件。</div>'; return; }
+        visible.forEach((item) => {
+          const row = document.createElement('button');
+          row.type = 'button'; row.className = `task-row${item.id === state.selectedId ? ' selected' : ''}`; row.dataset.id = item.id;
+          row.innerHTML = `<span class="task-main"><span class="task-title">${item.title}</span><span class="task-sub">${item.vendor} · 采购编号 ${item.code}</span></span><span class="task-date"><strong>${item.due}</strong>${item.dueLabel}</span><span class="status ${item.tone}">${item.status}</span>`;
+          row.addEventListener('click', () => { state.selectedId = item.id; renderList(); renderDetail(); });
+          taskList.appendChild(row);
+        });
+      };
+      const renderDetail = () => {
+        const item = contracts.find((contract) => contract.id === state.selectedId) || contracts[0];
+        state.selectedId = item.id;
+        detailPanel.innerHTML = `<div class="detail-kicker">合同详情</div><div class="detail-title">${item.title}</div><div class="detail-code">${item.code} · 合同额 ¥ ${money(item.amount)}</div><div class="detail-actions"><button type="button" class="btn primary" data-detail-action="open">打开合同</button><button type="button" class="btn" data-detail-action="remind">提醒相关人</button></div><div class="detail-section"><div class="detail-section-title">关键信息</div><div class="facts"><div><div class="fact-label">项目公司</div><div class="fact-value">${item.company}</div></div><div><div class="fact-label">合同类型</div><div class="fact-value">${item.type}</div></div><div><div class="fact-label">当前节点</div><div class="fact-value">${item.node}</div></div><div><div class="fact-label">责任人</div><div class="fact-value">${item.owner}</div></div></div></div><div class="detail-section"><div class="detail-section-title">流程节点</div><div class="timeline">${item.timeline.map(([title, time, tone]) => `<div class="timeline-item ${tone}"><div class="timeline-main">${title}</div><div class="timeline-time">${time}</div></div>`).join('')}</div></div>`;
+        detailPanel.querySelector('[data-detail-action="open"]').addEventListener('click', () => openContractSummary(item));
+        detailPanel.querySelector('[data-detail-action="remind"]').addEventListener('click', () => showToast(`已向${item.owner.split(' · ')[0]}发送提醒`));
+      };
+      const setFilter = (filter) => { state.filter = filter; document.querySelectorAll('.tab').forEach((tab) => { const active = tab.dataset.filter === filter; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); }); renderList(); };
+      const openContractSummary = (item) => { document.querySelector('#contract-summary').innerHTML = `<div class="summary-title">${item.title}</div><div class="summary-code">${item.code}</div><div class="summary-box"><div><div class="summary-label">合同金额</div><div class="summary-value">¥ ${money(item.amount)}</div></div><div><div class="summary-label">当前节点</div><div class="summary-value">${item.node}</div></div><div><div class="summary-label">项目公司</div><div class="summary-value">${item.company}</div></div><div><div class="summary-label">责任人</div><div class="summary-value">${item.owner}</div></div></div><div class="button-row"><button type="button" class="btn primary" data-summary-action="confirm">确认查看</button><button type="button" class="btn" data-close-dialog="contract-dialog">稍后处理</button></div>`; document.querySelector('[data-summary-action="confirm"]').addEventListener('click', () => { contractDialog.close(); showToast('已打开合同工作区'); }); contractDialog.querySelector('.button-row [data-close-dialog="contract-dialog"]').addEventListener('click', () => contractDialog.close(), { once: true }); contractDialog.showModal(); };
+      aiProvider.addEventListener('change', () => { syncAiModels(); resetAiPreview(); });
+      aiFile.addEventListener('input', () => { aiPreviewFile.textContent = aiFile.value.trim() || '未指定文件'; });
+      aiGenerate.addEventListener('click', createAiPatch);
+      aiDownload.addEventListener('click', downloadAiPatch);
+      aiApply.addEventListener('click', applyAiPatch);
+      document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => setFilter(tab.dataset.filter)));
+      search.addEventListener('input', () => { state.query = search.value; renderList(); });
+      document.querySelectorAll('[data-nav]').forEach((item) => item.addEventListener('click', () => { document.querySelectorAll('[data-nav]').forEach((nav) => nav.classList.toggle('active', nav === item)); showToast(`已切换到${item.dataset.nav}`); }));
+      document.querySelectorAll('[data-action]').forEach((item) => item.addEventListener('click', () => {
+        const action = item.dataset.action;
+        if (action === 'open-ai') { openAiAssistant(); }
+        else if (action === 'new-contract') { formError.classList.remove('show'); newContractForm.reset(); newContractDialog.showModal(); }
+        else if (action === 'export') { const csv = ['合同名称,采购编号,供应商,合同金额,状态', ...contracts.map((contract) => [contract.title, contract.code, contract.vendor, contract.amount, contract.status].join(','))].join('\n'); const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' })); link.download = '合同台账.csv'; link.click(); URL.revokeObjectURL(link.href); showToast('合同台账已导出'); }
+        else if (action === 'show-all') { setFilter('all'); showToast('已展示全部合同待办'); }
+        else if (action === 'show-projects') showToast('项目进度已是当前视图');
+        else if (action === 'show-risks') showToast('风险提醒已是当前视图');
+      }));
+      document.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => document.querySelector(`#${button.dataset.closeDialog}`).close()));
+      newContractForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(newContractForm);
+        const title = String(formData.get('title') || '').trim(); const company = String(formData.get('company') || '').trim(); const amount = Number(formData.get('amount')); const code = String(formData.get('code') || '').trim();
+        if (!title || !company || !code || !Number.isFinite(amount) || amount <= 0) { formError.textContent = '请完整填写名称、项目公司、金额和采购编号。'; formError.classList.add('show'); return; }
+        const id = `NEW-${Date.now()}`; contracts.unshift({ id, title, vendor: '待补充供应商', code, amount, due: '待排期', dueLabel: '合同起草', status: '待起草', tone: 'blue', tags: ['mine'], company, type: String(formData.get('type')), node: '合同文本起草', owner: '演示用户 · 合同岗', timeline: [['新建合同','刚刚','done'],['合同文本起草','待开始','current'],['审批人确认','待前置节点完成',''],['双方盖章签署','待前置节点完成','']] }); state.selectedId = id; updateCounts(); setFilter('all'); renderDetail(); newContractDialog.close(); showToast('合同已加入待办');
+      });
+      syncAiModels(); updateCounts(); renderList(); renderDetail();
+    })();
+  </script>
+</body>
+</html>
